@@ -6,6 +6,10 @@
 #include <time.h>
 // to create an executable run this command : gcc -Wall -Wextra -std=c17 -o gammaCorr gammaCorr.c
 // after any changes same command need to be run
+// this is the command to enter the input file example
+// ./gammaCorr /home/mohamedguitouni/Desktop/input_file.ppm -o output_file.ppm
+// the program still doesnt create an output file as the logic is missing but it reads the path Ò
+
 
 
 // Default coefficients for grayscale
