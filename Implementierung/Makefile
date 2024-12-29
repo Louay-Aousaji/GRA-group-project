@@ -22,7 +22,7 @@ $(TARGET): $(OBJ)
 # Compile object files
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
-
+	
 # Directories
 .PHONY: directories
 
