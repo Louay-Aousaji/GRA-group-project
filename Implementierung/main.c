@@ -103,7 +103,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-void print_help() {
+/*void print_help() {
     printf("Help Message\n");
     printf("Usage: gamma_correction [OPTIONS] <input_file>\n");
     printf("\nOptions:\n");
@@ -119,6 +119,6 @@ void print_help() {
     printf("                         Example: ./gammaCorr --gamma 2.2 input_file.ppm -o output_file.ppm\n");
     printf("  -h, --help            Show this help message and exit.\n");
     printf("                         Example: ./gammaCorr --help\n");
-}
+}*/
 
 
