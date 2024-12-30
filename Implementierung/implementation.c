@@ -67,12 +67,13 @@ void gamma_correct(
         float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
 
         result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
+            printf("Image loaded: %zu x %zu\n", width, height);
+    printf("Image loaded: %zu x %zu\n gamma");
+
     }
+
 }
 
 
 
-int main (){
-    printf("Result is : %.11f" , float_power(0.5f , 3.8f));
-    return 0;
-}
+

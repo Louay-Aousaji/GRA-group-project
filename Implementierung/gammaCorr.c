@@ -113,3 +113,55 @@ void print_help() {
     printf("                         Example: ./gammaCorr --help\n");
 }
 
+uint8_t* read_ppm(const char* filename, size_t* width, size_t* height) {
+    FILE* file = fopen(filename, "rb");
+        printf("Image loaded: %zu x %zu\n", width, height);
+
+    if (!file) {
+        fprintf(stderr, "Error: Could not open file %s.\n", filename);
+        return NULL;
+    }
+
+    char format[3];
+    fscanf(file, "%2s", format);
+    if (strcmp(format, "P6") != 0) {
+        fprintf(stderr, "Error: Unsupported file format (only P6 is supported).\n");
+        fclose(file);
+        return NULL;
+    }
+
+    fscanf(file, "%zu %zu", width, height);
+    int max_val;
+    fscanf(file, "%d", &max_val);
+    fgetc(file); // Consume newline
+
+    size_t num_pixels = (*width) * (*height) * 3; // 3 bytes per pixel (RGB)
+    uint8_t* img = malloc(num_pixels);
+    if (!img) {
+        fprintf(stderr, "Error: Memory allocation failed.\n");
+        fclose(file);
+        return NULL;
+    }
+
+    fread(img, 1, num_pixels, file);
+    fclose(file);
+
+    return img;
+}
+void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height) {
+   FILE* file = fopen(filename, "wb");
+    if (!file) {
+        fprintf(stderr, "Error: Could not open file %s for writing.\n", filename);
+        return;
+    }
+
+    fprintf(file, "P6\n%zu %zu\n255\n", width, height);
+    printf("Calling write_ppm to save the image...\n");
+    size_t num_pixels = width * height * 3;
+    fwrite(img, 1, num_pixels, file); // Writing RGB data
+    fclose(file);
+
+    // Debugging line
+    printf("Successfully wrote the image to %s\n", filename);
+}
+
