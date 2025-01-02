@@ -49,29 +49,34 @@ float float_power(float base, float power) {
 }
 
 void gamma_correct(
-    const uint8_t* img, size_t width, size_t height,
-    float a, float b, float c,
-    float gamma,
-    uint8_t* result) 
+const uint8_t* img, size_t width, size_t height,
+  float a, float b, float c,
+  float gamma,
+  uint8_t* result,
+  int is_grayscale)
 {
     size_t num_pixels = width * height;
 
-    for (size_t i = 0; i < num_pixels; ++i) {
-        uint8_t r = img[i * 3 + 0];
-        uint8_t g = img[i * 3 + 1];
-        uint8_t b_ = img[i * 3 + 2];
+    if (is_grayscale) {
+        for (size_t i = 0; i < num_pixels; ++i) {
+            float gray = img[i] / 255.0f;
+            float corrected = float_power(gray, gamma) * 255.0f;
+            result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
+        }
+    } else {
+        for (size_t i = 0; i < num_pixels; ++i) {
+            uint8_t r = img[i * 3 + 0];
+            uint8_t g = img[i * 3 + 1];
+            uint8_t b_ = img[i * 3 + 2];
 
-        float gray = (a * r + b * g + c * b) / (a + b + c);
+            float gray = (a * r + b * g + c * b_) / (a + b + c);
+            float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
 
-        // Gammakorrektur mittels Approximation
-        float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
-
-        result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
-            printf("Image loaded: %zu x %zu\n", width, height);
-    printf("Image loaded: %zu x %zu\n gamma");
-
+            result[i * 3 + 0] = (uint8_t)(corrected);
+            result[i * 3 + 1] = (uint8_t)(corrected);
+            result[i * 3 + 2] = (uint8_t)(corrected);
+        }
     }
-
 }
 
 

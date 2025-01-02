@@ -4,11 +4,13 @@
 #include <getopt.h>
 #include <stdint.h>
 #include <time.h>
-// to create an executable run this command : gcc -Wall -Wextra -std=c17 -o gammaCorr gammaCorr.c
-// after any changes same command need to be run
-// this is the command to enter the input file example
-// ./gammaCorr /home/mohamedguitouni/Desktop/input_file.ppm -o output_file.ppm
-// the program still doesnt create an output file as the logic is missing but it reads the path Ò
+
+
+
+
+//gcc -Wall -Wextra -std=c17 -o gammaCorr main.c gammaCorr.c
+//./gammaCorr -o ~/Desktop/mandrill_gray.ppm ~/Desktop/mandrill.ppm --gamma 2.2 --coeffs 0.299,0.587,0.114
+
 
 
 
@@ -86,8 +88,8 @@ void gamma_correct(
         float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
 
         result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
-            printf("Image loaded: %zu x %zu\n", width, height);
-    printf("Image loaded: %zu x %zu\n gamma");
+            //printf("Image loaded: %zu x %zu\n", width, height);
+    //printf("Image loaded: %zu x %zu\n gamma");
 
     }
 
@@ -163,79 +165,5 @@ void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t he
     // Debugging line
     printf("Successfully wrote the image to %s\n", filename);
 }
-/*int main(int argc, char* argv[]) {
-    // Default values
-    int implementation = 0; // -V option
-    int benchmark_repeats = 0; // -B option
-    char* input_file = NULL; // Positional argument
-    char* output_file = NULL; // -o option
-    float coeffs[3] = {DEFAULT_A, DEFAULT_B, DEFAULT_C}; // --coeffs option
-    float gamma = 1.0f; // --gamma option
 
-    // Option definitions for getopt_long
-    static struct option long_options[] = {
-        {"coeffs", required_argument, 0, 0},
-        {"gamma", required_argument, 0, 0},
-        {"help", no_argument, 0, 'h'},
-        {0, 0, 0, 0}
-    };
-
-    int opt;
-    int option_index = 0;
-
-    while ((opt = getopt_long(argc, argv, "V:B::o:h", long_options, &option_index)) != -1) {
-        switch (opt) {
-            case 'V':
-                implementation = atoi(optarg);
-                break;
-            case 'B':
-                benchmark_repeats = optarg ? atoi(optarg) : 1;
-                break;
-            case 'o':
-                output_file = optarg;
-                break;
-            case 'h':
-                print_help();
-                return 0;
-            case 0:
-                if (strcmp(long_options[option_index].name, "coeffs") == 0) {
-                    sscanf(optarg, "%f,%f,%f", &coeffs[0], &coeffs[1], &coeffs[2]);
-                } else if (strcmp(long_options[option_index].name, "gamma") == 0) {
-                    gamma = atof(optarg);
-                }
-                break;
-            default:
-                fprintf(stderr, "Unknown option. Use --help for usage information.\n");
-                return 1;
-        }
-    }
-
-    // Handle positional argument (input file)
-    if (optind < argc) {
-        input_file = argv[optind];
-    } else {
-        fprintf(stderr, "Error: Input file is required. Use --help for usage information.\n");
-        return 1;
-    }
-
-    // Check required options
-    if (!output_file) {
-        fprintf(stderr, "Error: Output file is required. Use --help for usage information.\n");
-        return 1;
-    }
-
-    // Print parsed options for debugging
-    printf("Implementation: %d\n", implementation);
-    printf("Benchmark repeats: %d\n", benchmark_repeats);
-    printf("Input file: %s\n", input_file);
-    printf("Output file: %s\n", output_file);
-    printf("Coefficients: a=%.3f, b=%.3f, c=%.3f\n", coeffs[0], coeffs[1], coeffs[2]);
-    printf("Gamma: %.3f\n", gamma);
-	uint8_t* read_file;
-        read_file = read_ppm(input_file)
-    // TODO: Add file I/O and gamma correction implementation here
-
-
-    return 0;
-}*/
 

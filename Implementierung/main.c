@@ -17,7 +17,7 @@ uint8_t* read_ppm(const char* filename, size_t* width, size_t* height);
 void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height);
 
 int main(int argc, char* argv[]) {
-    // Default values
+
     int implementation = 0; // -V option
     int benchmark_repeats = 0; // -B option
     char* input_file = NULL; // Positional argument
@@ -103,22 +103,6 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-/*void print_help() {
-    printf("Help Message\n");
-    printf("Usage: gamma_correction [OPTIONS] <input_file>\n");
-    printf("\nOptions:\n");
-    printf("  -V <number>           Select implementation version (default: 0).\n");
-    printf("                         Example: ./gammaCorr -V 1 input_file.ppm -o output_file.ppm\n");
-    printf("  -B[<number>]          Benchmark mode with optional repeats (default: 1).\n");
-    printf("                         Example: ./gammaCorr -B5 input_file.ppm -o output_file.ppm\n");
-    printf("  -o <output_file>      Specify the output file.\n");
-    printf("                         Example: ./gammaCorr -o output_file.ppm input_file.ppm\n");
-    printf("  --coeffs <a,b,c>      Coefficients for grayscale conversion (default: %.3f,%.3f,%.3f).\n", DEFAULT_A, DEFAULT_B, DEFAULT_C);
-    printf("                         Example: ./gammaCorr --coeffs 0.3,0.6,0.1 input_file.ppm -o output_file.ppm\n");
-    printf("  --gamma <value>       Gamma correction value (default: 1.0).\n");
-    printf("                         Example: ./gammaCorr --gamma 2.2 input_file.ppm -o output_file.ppm\n");
-    printf("  -h, --help            Show this help message and exit.\n");
-    printf("                         Example: ./gammaCorr --help\n");
-}*/
+
 
 
