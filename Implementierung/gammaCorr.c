@@ -8,8 +8,10 @@
 
 
 
-//gcc -Wall -Wextra -std=c17 -o gammaCorr main.c gammaCorr.c
+
 //./gammaCorr -o ~/Desktop/mandrill_gray.ppm ~/Desktop/mandrill.ppm --gamma 2.2 --coeffs 0.299,0.587,0.114
+//./run -V1 --gamma 2.2 --coeffs 0.299,0.587,0.114 ~/Desktop/mandrill.ppm -o ~/Desktop/mandrill_gray.ppm
+
 
 
 
@@ -18,6 +20,7 @@
 #define DEFAULT_A 0.299f
 #define DEFAULT_B 0.587f
 #define DEFAULT_C 0.114f
+#define LUT_SIZE 256
 
 // Function prototypes
 void gamma_correct(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result);
@@ -61,7 +64,7 @@ float approx_exp(float x) {
 
 float float_power(float base, float power) {
     if (base <= 0 || base >= 1) {
-        fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
+       // fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
         return -1.0f; // Error case
     }
 
@@ -159,13 +162,51 @@ void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t he
     }
 
     fprintf(file, "P6\n%zu %zu\n255\n", width, height);
-    printf("Calling write_ppm to save the image...\n");
     size_t num_pixels = width * height *3;
-    fwrite(img, 1, num_pixels, file); // Writing RGB data
+    fwrite(img, 1, num_pixels, file); // img pointer to the data and 1 is the size (in bytes) of each item to be written.
     fclose(file);
 
     // Debugging line
     printf("Successfully wrote the image to %s\n", filename);
+}
+// Gamma lookup table
+static uint8_t gamma_lut[LUT_SIZE];
+
+// Function to initialize the gamma lookup table
+void init_gamma_lut(float gamma) {
+    for (int i = 0; i < LUT_SIZE; ++i) {
+        // Apply gamma correction to all values (0 to 255)
+        float normalized = (float)i / 255.0f;  // Normalize to the range [0, 1]
+        float corrected = float_power(normalized, gamma); // Apply the gamma
+        gamma_lut[i] = (uint8_t)(corrected * 255.0f); // Scale back to [0, 255]
+    }
+}
+
+
+void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
+                       float a, float b, float c, float gamma,
+                       uint8_t* result) {
+    size_t num_pixels = width * height;
+
+    // Apply gamma correction using the precomputed LUT
+    for (size_t i = 0; i < num_pixels; ++i) {
+        uint8_t r = img[i * 3 + 0];
+        uint8_t g = img[i * 3 + 1];
+        uint8_t b = img[i * 3 + 2];
+
+
+        float gray = (a * r + b * g + c * b) / (a + b + c);
+
+
+        // Use the LUT to apply gamma correction
+
+       uint8_t corrected = gamma_lut[(int)(gray)];
+
+
+        result[i * 3 + 0] = corrected;
+        result[i * 3 + 1] = corrected;
+        result[i * 3 + 2] = corrected;
+    }
 }
 
 

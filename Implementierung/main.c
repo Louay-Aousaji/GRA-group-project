@@ -10,15 +10,21 @@
 #define DEFAULT_B 0.587f
 #define DEFAULT_C 0.114f
 
+// V0 is our base implemenation pressty staright forward
+// V1 consists for LUT (look up table )
+
 // Function prototypes
 void gamma_correct(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result);
 void print_help();
 uint8_t* read_ppm(const char* filename, size_t* width, size_t* height);
 void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height);
+extern void init_gamma_lut(float gamma);
+extern void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
+                               float a, float b, float c, float gamma,
+                               uint8_t* result);
 
 int main(int argc, char* argv[]) {
-
-    int implementation = 0; // -V option
+   int implementation = 0; // -V option, default to V0
     int benchmark_repeats = 0; // -B option
     char* input_file = NULL; // Positional argument
     char* output_file = NULL; // -o option
@@ -39,7 +45,7 @@ int main(int argc, char* argv[]) {
     while ((opt = getopt_long(argc, argv, "V:B::o:h", long_options, &option_index)) != -1) {
         switch (opt) {
             case 'V':
-                implementation = atoi(optarg);
+                implementation = atoi(optarg); // Set the implementation version
                 break;
             case 'B':
                 benchmark_repeats = optarg ? atoi(optarg) : 1;
@@ -62,6 +68,7 @@ int main(int argc, char* argv[]) {
                 return 1;
         }
     }
+    printf("Implementation Version: %d\n", implementation);
 
     // Handle positional argument (input file)
     if (optind < argc) {
@@ -77,7 +84,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Read input image
+
     size_t width, height;
     printf("Reading input file: %s\n", input_file);
     uint8_t* img = read_ppm(input_file, &width, &height);
@@ -88,9 +95,19 @@ int main(int argc, char* argv[]) {
     // Prepare output image buffer
     uint8_t* result_img = malloc(width * height * 3); // RGB data
 
-    // Apply gamma correction
+    // Apply gamma correction based on selected version
     printf("Applying gamma correction...\n");
-    gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+     if (implementation == 0) {
+
+        gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+    } else if (implementation == 1) {
+         init_gamma_lut(gamma);
+        gamma_correct_lut(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+    } else {
+
+        fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
+        return 1;
+    }
 
     // Write output image
     printf("Calling write_ppm to save the image...\n");
@@ -102,6 +119,7 @@ int main(int argc, char* argv[]) {
 
     return 0;
 }
+
 
 
 
