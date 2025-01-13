@@ -92,7 +92,7 @@ void gamma_correct(
 
         result[i * 3 + 0] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
         result[i * 3 + 1] = result[i * 3 + 0];
-        result[i * 3 + 2] = result[i * 3 + 0];
+        result[i * 3 + 2] = result[i * 3 + 0]; // each result is one byte and not 3 
             //printf("Image loaded: %zu x %zu\n", width, height);
     //printf("Image loaded: %zu x %zu\n gamma");
 

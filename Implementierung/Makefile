@@ -1,5 +1,6 @@
 CC = gcc
 CFLAGS = -O3 -std=gnu11 -g -msse4.1 -pthread -Wall -Wextra -pedantic
+#for windows: CFLAGS = -O3 -std=gnu11 -g -msse4.1 -Wall -Wextra -pedantic -static
 SRC = main.c gammaCorr.c
 TARGET = run
 
@@ -15,3 +16,4 @@ install: $(TARGET)
 
 clean:
 	rm -f $(TARGET)
+# for windows : @if exist $(TARGET).exe del $(TARGET).exe
