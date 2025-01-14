@@ -23,6 +23,11 @@ extern void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
                                float a, float b, float c, float gamma,
                                uint8_t* result);
 
+double duration (struct timespec start, struct timespec ende) {
+    return (ende.tv_sec - start.tv_sec) + (ende.tv_nsec - start.tv_nsec) / 1e9;
+}
+
+
 int main(int argc, char* argv[]) {
    int implementation = 0; // -V option, default to V0
     int benchmark_repeats = 0; // -B option
@@ -95,6 +100,7 @@ int main(int argc, char* argv[]) {
     // Prepare output image buffer
     uint8_t* result_img = malloc(width * height * 3); // RGB data
 
+/*
     // Apply gamma correction based on selected version
     printf("Applying gamma correction...\n");
      if (implementation == 0) {
@@ -107,6 +113,36 @@ int main(int argc, char* argv[]) {
 
         fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
         return 1;
+    }
+
+    */
+//benchmark
+    struct timespec start, ende;
+    double total_time = 0.0;
+
+    for (int i = 0; i < benchmark_repeats; i++) {
+        clock_gettime(CLOCK_MONOTONIC, &start);
+
+        if (implementation == 0) {
+            gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+        } else if (implementation == 1) {
+            init_gamma_lut(gamma);
+            gamma_correct_lut(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+        } else {
+            fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
+            free(img);
+            free(result_img);
+            return 1;
+        }
+
+        clock_gettime(CLOCK_MONOTONIC, &ende);
+        total_time += duration(start, ende);
+    }
+
+    double avg_time = total_time / benchmark_repeats;
+
+    if (benchmark_repeats>0){
+    printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
     }
 
     // Write output image
