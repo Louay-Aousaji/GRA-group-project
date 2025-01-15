@@ -64,10 +64,12 @@ float approx_exp(float x) {
 }
 
 float float_power(float base, float power) {
-    //if (base <= 0 ) {
-       // fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
-       // return -1.0f; // Error case
-    //}
+    /*
+    if (base <= 0 ) {
+        fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
+        return -1.0f; // Error case
+    }
+    */
 
     float ln_base = approx_ln(base);      // Approximate ln(base)
     float exp_result = approx_exp(power * ln_base); // Approximate e^(p * ln(base))
@@ -91,9 +93,7 @@ void gamma_correct(
         // Gammakorrektur mittels Approximation
         float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
 
-        result[i * 3 + 0] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
-        result[i * 3 + 1] = result[i * 3 + 0];
-        result[i * 3 + 2] = result[i * 3 + 0]; // each result is one byte and not 3 
+        result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected)); // each result is one byte and not 3 
             //printf("Image loaded: %zu x %zu\n", width, height);
     //printf("Image loaded: %zu x %zu\n gamma");
 
@@ -162,8 +162,8 @@ void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t he
         return;
     }
 
-    fprintf(file, "P6\n%zu %zu\n255\n", width, height);
-    size_t num_pixels = width * height *3;
+    fprintf(file, "P5\n%zu %zu\n255\n", width, height);
+    size_t num_pixels = width * height;
     fwrite(img, 1, num_pixels, file); // img pointer to the data and 1 is the size (in bytes) of each item to be written.
     fclose(file);
 
@@ -180,7 +180,9 @@ void init_gamma_lut(float gamma) {
        float corrected = pow(normalized, gamma);
 
         gamma_lut[i] = (uint8_t)(corrected * 255.0f);
-printf("LUT[%d]: normalized = %f, corrected = %f, final = %u\n",
+
+        //debugging line remove from output
+        printf("LUT[%d]: normalized = %f, corrected = %f, final = %u\n",
                i, normalized, corrected, gamma_lut[i]);
     }
 
@@ -212,10 +214,7 @@ void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
 
        uint8_t corrected = gamma_lut[(int)(gray)];
 
-
-        result[i * 3 + 0] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
-        result[i * 3 + 1] = result[i * 3 + 0];
-        result[i * 3 + 2] = result[i * 3 + 0];
+        result[i] = corrected;
     }
 }
 
