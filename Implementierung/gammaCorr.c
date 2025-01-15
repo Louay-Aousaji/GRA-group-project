@@ -4,6 +4,7 @@
 #include <getopt.h>
 #include <stdint.h>
 #include <time.h>
+#include <math.h>
 
 
 
@@ -63,10 +64,10 @@ float approx_exp(float x) {
 }
 
 float float_power(float base, float power) {
-    if (base <= 0 || base >= 1) {
+    //if (base <= 0 ) {
        // fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
-        return -1.0f; // Error case
-    }
+       // return -1.0f; // Error case
+    //}
 
     float ln_base = approx_ln(base);      // Approximate ln(base)
     float exp_result = approx_exp(power * ln_base); // Approximate e^(p * ln(base))
@@ -174,12 +175,21 @@ static uint8_t gamma_lut[LUT_SIZE];
 
 // Function to initialize the gamma lookup table
 void init_gamma_lut(float gamma) {
-    for (int i = 0; i < LUT_SIZE; ++i) {
-        // Apply gamma correction to all values (0 to 255)
+   for (int i = 0; i < 256; ++i) {
+        float normalized = i / 255.0f;
+       float corrected = pow(normalized, gamma);
+
+        gamma_lut[i] = (uint8_t)(corrected * 255.0f);
+printf("LUT[%d]: normalized = %f, corrected = %f, final = %u\n",
+               i, normalized, corrected, gamma_lut[i]);
+    }
+
+   /* for (int i = 0; i < LUT_SIZE; ++i) {
+
         float normalized = (float)i / 255.0f;  // Normalize to the range [0, 1]
         float corrected = float_power(normalized, gamma); // Apply the gamma
         gamma_lut[i] = (uint8_t)(corrected * 255.0f); // Scale back to [0, 255]
-    }
+    }*/
 }
 
 
@@ -195,7 +205,7 @@ void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
         uint8_t b = img[i * 3 + 2];
 
 
-        float gray = (a * r + b * g + c * b) / (a + b + c);
+         float gray = (a * r + b * g + c * b) / (a + b + c);
 
 
         // Use the LUT to apply gamma correction
@@ -203,9 +213,9 @@ void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
        uint8_t corrected = gamma_lut[(int)(gray)];
 
 
-        result[i * 3 + 0] = corrected;
-        result[i * 3 + 1] = corrected;
-        result[i * 3 + 2] = corrected;
+        result[i * 3 + 0] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
+        result[i * 3 + 1] = result[i * 3 + 0];
+        result[i * 3 + 2] = result[i * 3 + 0];
     }
 }
 

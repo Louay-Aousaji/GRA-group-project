@@ -102,6 +102,7 @@ int main(int argc, char* argv[]) {
 
 /*
     // Apply gamma correction based on selected version
+
     printf("Applying gamma correction...\n");
      if (implementation == 0) {
 
