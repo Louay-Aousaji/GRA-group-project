@@ -321,6 +321,7 @@ void gamma_correct_v2(const uint8_t* img, uint8_t* result, size_t width, size_t 
         // Add remaining pixels to the last thread
         if (i == num_threads - 1) {
             thread_data[i].end_index += remaining_pixels;
+
         }
 
         printf("Thread %d processing pixels %zu to %zu\n",

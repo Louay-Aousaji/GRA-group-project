@@ -128,6 +128,7 @@ int main(int argc, char* argv[]) {
        // clock_gettime(CLOCK_MONOTONIC, &start);
 
         if (implementation == 0) {
+
             gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
         } else if (implementation == 1) {
             init_gamma_lut(gamma);
