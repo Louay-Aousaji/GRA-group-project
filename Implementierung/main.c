@@ -5,6 +5,8 @@
 #include <string.h>
 #include <time.h>
 
+
+
 // Default coefficients for grayscale
 #define DEFAULT_A 0.299f
 #define DEFAULT_B 0.587f
@@ -100,7 +102,7 @@ int main(int argc, char* argv[]) {
     // Prepare output image buffer
     uint8_t* result_img = malloc(width * height); // RGB data
 
-
+/*
     // Apply gamma correction based on selected version
 
     printf("Applying gamma correction...\n");
@@ -116,8 +118,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+  */
 
-/*
 //benchmark
     struct timespec start, ende;
     double total_time = 0.0;
@@ -146,7 +148,7 @@ int main(int argc, char* argv[]) {
     if (benchmark_repeats>0){
     printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
     }
-    */
+  
 
     // Write output image
     printf("Calling write_ppm to save the image...\n");

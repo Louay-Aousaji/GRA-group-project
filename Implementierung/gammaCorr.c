@@ -177,7 +177,7 @@ static uint8_t gamma_lut[LUT_SIZE];
 void init_gamma_lut(float gamma) {
    for (int i = 0; i < 256; ++i) {
         float normalized = i / 255.0f;
-       float corrected = pow(normalized, gamma);
+       float corrected = float_power(normalized, gamma);
 
         gamma_lut[i] = (uint8_t)(corrected * 255.0f);
 
