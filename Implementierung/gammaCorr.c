@@ -49,27 +49,45 @@ float approx_ln(float b) {
 }
 
 
-float approx_exp(float x) {
-    float term = 1.0f;  // First term: 1
-    float sum = 1.0f;   // Initialize sum with the first term
-    float power = x;    // Power of x
-    int fact = 1;       // Factorial term
 
-    for (int i = 1; i <= 15; ++i) { // Truncate after 15 terms
-        term = power / fact;
+
+float approx_exp(float x) {
+  // taylor series
+
+    float term = 1.0f;  // First term of the series
+    float sum = 1.0f;   // Start with the first term
+    float power = 1.0f; // Keeps track of x^i
+    float divisor = 1.0f; // Keeps track of i!
+
+    for (int i = 1; i < 30; i++) {
+      //30 represents the number of terms in the Taylor series expansion of ,a stopping criterion to control the level of precision
+        power *= x;         // Calculate x^i
+        divisor *= i;       // Calculate i! incrementally
+        term = power / divisor;  // x^i / i!
         sum += term;
-        power *= x;    // Update x^i
-        fact *= (i + 1); // Update factorial
+
+        // Break if the term becomes too small to affect the result
+        if (term < 1e-6f && term > -1e-6f) {
+            break;
+        }
     }
 
     return sum;
 }
 
 float float_power(float base, float power) {
+    if (base <= 0.0f) {
+        return -1.0f; // Error
+    }
 
+    float ln_base = approx_ln(base);
+    if (ln_base < -50.0f || ln_base > 50.0f) {
+        return 0.0f; // Clamped range to avoid large errors
+    }
 
-    float ln_base = approx_ln(base);      // Approximate ln(base)
-    float exp_result = approx_exp(power * ln_base); // Approximate e^(p * ln(base))
+    float exp_result = approx_exp(power * ln_base);
+   // printf("base: %.10f, power: %.10f, ln_base: %.10f, exp_result: %.10f\n",
+          // base, power, ln_base, exp_result);
     return exp_result;
 }
 void gamma_correct(
@@ -174,20 +192,25 @@ static uint8_t gamma_lut[LUT_SIZE];
 
 // Function to initialize the gamma lookup table
 void init_gamma_lut(float gamma) {
-   for (int i = 0; i < 256; ++i) {
+     for (int i = 0; i < 256; ++i) {
         float normalized = i / 255.0f;
-       float corrected = pow(normalized, gamma);
-       // float corrected = approx_exp(gamma * approx_ln(normalized));
+        if (normalized == 0.0f) {
+            normalized = 1e-5f; // Avoid passing zero to float_power
+        }
 
+        float corrected = float_power(normalized, gamma);
+        if (corrected < 0.0f) {
+            corrected = 0.0f; // Clamp negative values
+        }
+
+//printf("%e\n", corrected);  // Prints in scientific notation
 
         gamma_lut[i] = (uint8_t)(corrected * 255.0f);
-
     }
-
 }
 
 
-void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
+void gamma_correct_V1(const uint8_t* img, size_t width, size_t height,
                        float a, float b, float c, float gamma,
                        uint8_t* result) {
      size_t num_pixels = width * height;
@@ -271,14 +294,12 @@ static int get_optimal_thread_count(size_t num_pixels) {
     return optimal_threads;
 }
 
-void gamma_correct_v2(const uint8_t* img, uint8_t* result, size_t width, size_t height,
-                     float a, float b, float c, float gamma, int num_threads) {
+void gamma_correct_V2(const uint8_t* img, size_t width, size_t height,
+                     float a, float b, float c, float gamma, uint8_t* result) {
     size_t num_pixels = width * height;
+    int num_threads = get_optimal_thread_count(num_pixels);
 
-    // If num_threads is 0, calculate optimal thread count
-    if (num_threads <= 0) {
-        num_threads = get_optimal_thread_count(num_pixels);
-    }
+
 
     printf("Using %d threads for processing\n", num_threads);
 

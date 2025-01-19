@@ -20,11 +20,11 @@ void print_help();
 uint8_t* read_ppm(const char* filename, size_t* width, size_t* height);
 void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height);
 extern void init_gamma_lut(float gamma);
-extern void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
+extern void gamma_correct_V1(const uint8_t* img, size_t width, size_t height,
                                float a, float b, float c, float gamma,
                                uint8_t* result);
-void gamma_correct_v2(const uint8_t* img, uint8_t* result_img, size_t width, size_t height,
-                     float a, float b, float c, float gamma, int num_threads);
+void gamma_correct_V2(const uint8_t* img, size_t width, size_t height,
+                     float a, float b, float c, float gamma, uint8_t* result_img);
 
 double duration (struct timespec start, struct timespec ende) {
     return (ende.tv_sec - start.tv_sec) + (ende.tv_nsec - start.tv_nsec) / 1e9;
@@ -33,7 +33,7 @@ double duration (struct timespec start, struct timespec ende) {
 
 int main(int argc, char* argv[]) {
    int implementation = 0; // -V option, default to V0
-    int benchmark_repeats = 1; // -B option
+    int benchmark_repeats = 0; // -B option
     char* input_file = NULL; // Positional argument
     char* output_file = NULL; // -o option
     float coeffs[3] = {DEFAULT_A, DEFAULT_B, DEFAULT_C}; // --coeffs option
@@ -104,43 +104,40 @@ int main(int argc, char* argv[]) {
     uint8_t* result_img = malloc(width * height ); // RGB data
 
 
-//benchmark
-    struct timespec start, ende;
-    double total_time = 0.0;
+    // Benchmarking logic: Only if benchmark_repeats > 0
+    if (benchmark_repeats > 0) {
+        struct timespec start, ende;
+        double total_time = 0.0;
 
-    for (int i = 0; i < benchmark_repeats; i++) {
-        clock_gettime(CLOCK_MONOTONIC, &start);
+        for (int i = 0; i < benchmark_repeats; i++) {
+            clock_gettime(CLOCK_MONOTONIC, &start);
 
-        if (implementation == 0) {
+            if (implementation == 0) {
+                gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+            } else if (implementation == 1) {
+                init_gamma_lut(gamma);
+                gamma_correct_V1(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+            } else if (implementation == 2) {
+                // Multithreaded gamma correction implementation
+                init_gamma_lut(gamma); // Reuse the LUT initialization for consistency
+                gamma_correct_V2(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+            } else {
+                // Handle invalid implementation version
+                fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
+                free(img);
+                free(result_img);
+                return 1;
+            }
 
-            gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
-        } else if (implementation == 1) {
-            init_gamma_lut(gamma);
-            gamma_correct_lut(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
-        } else if (implementation == 2) {
-            // Multithreaded gamma correction implementation
-            init_gamma_lut(gamma); // Reuse the LUT initialization for consistency
-    gamma_correct_v2(img, result_img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, 0);
-        } else {
-            // Handle invalid implementation version
-            fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
-            free(img);
-            free(result_img);
-            return 1;
+            clock_gettime(CLOCK_MONOTONIC, &ende);
+            total_time += duration(start, ende);
         }
 
-        clock_gettime(CLOCK_MONOTONIC, &ende);
-        total_time += duration(start, ende);
-    }
-
-    double avg_time = total_time / benchmark_repeats;
-
-    if (benchmark_repeats>0){
-    printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
+        double avg_time = total_time / benchmark_repeats;
+        printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
     }
 
     // Write output image
-
     write_ppm(output_file, result_img, width, height);
 
     // Clean up
