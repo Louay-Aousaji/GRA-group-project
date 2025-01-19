@@ -121,11 +121,11 @@ int main(int argc, char* argv[]) {
 
     */
 //benchmark
-   // struct timespec start, ende;
-    //double total_time = 0.0;
+    struct timespec start, ende;
+    double total_time = 0.0;
 
-    //for (int i = 0; i < benchmark_repeats; i++) {
-       // clock_gettime(CLOCK_MONOTONIC, &start);
+    for (int i = 0; i < benchmark_repeats; i++) {
+        clock_gettime(CLOCK_MONOTONIC, &start);
 
         if (implementation == 0) {
 
@@ -145,15 +145,15 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-       // clock_gettime(CLOCK_MONOTONIC, &ende);
-        //total_time += duration(start, ende);
-    //}
+        clock_gettime(CLOCK_MONOTONIC, &ende);
+        total_time += duration(start, ende);
+    }
 
-   // double avg_time = total_time / benchmark_repeats;
+    double avg_time = total_time / benchmark_repeats;
 
-    //if (benchmark_repeats>0){
-    //printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
-    //}
+    if (benchmark_repeats>0){
+    printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
+    }
 
     // Write output image
     printf("Calling write_ppm to save the image...\n");
