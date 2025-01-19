@@ -85,9 +85,9 @@ void gamma_correct(
     for (size_t i = 0; i < num_pixels; ++i) {
         uint8_t r = img[i * 3 + 0];
         uint8_t g = img[i * 3 + 1];
-        uint8_t b = img[i * 3 + 2];
+        uint8_t b_val = img[i * 3 + 2];
 
-        float gray = (a * r + b * g + c * b) / (a + b + c);
+        float gray = (a * r + b * g + c * b_val) / (a + b + c);
 
         // Gammakorrektur mittels Approximation
         float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
@@ -177,6 +177,8 @@ void init_gamma_lut(float gamma) {
    for (int i = 0; i < 256; ++i) {
         float normalized = i / 255.0f;
        float corrected = pow(normalized, gamma);
+       // float corrected = approx_exp(gamma * approx_ln(normalized));
+
 
         gamma_lut[i] = (uint8_t)(corrected * 255.0f);
 
@@ -193,11 +195,11 @@ void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
     for (size_t i = 0; i < num_pixels; ++i) {
         uint8_t r = img[i * 3 + 0];
         uint8_t g = img[i * 3 + 1];
-        uint8_t b = img[i * 3 + 2];
+        uint8_t b_val = img[i * 3 + 2];
 
-        float gray = (a * r + b * g + c * b) / (a + b + c);
+        float gray = (a * r + b * g + c * b_val) / (a + b + c);
 
-        // Use floor behavior for consistency with V0
+
         uint8_t corrected = gamma_lut[(int)gray];
 
         result[i] = corrected;
@@ -233,16 +235,15 @@ void* gamma_correct_thread(void* arg) {
 
 
         uint8_t g = data->img[i * 3 + 1];
-        uint8_t b = data->img[i * 3 + 2];
+        uint8_t b_val = data->img[i * 3 + 2];
 
-        float gray = (data->a * r + data->b * g + data->c * b) / (data->a + data->b + data->c);
+        float gray = (data->a * r + data->b * g + data->c * b_val) / (data->a + data->b + data->c);
 
         // Use floor behavior for consistency with V0
         uint8_t corrected = gamma_lut[(int)gray];
 
         data->result[i ] = corrected;
-        data->result[i ] = corrected;
-        data->result[i ] = corrected;
+
     }
 
     return NULL;
@@ -299,6 +300,10 @@ void gamma_correct_v2(const uint8_t* img, uint8_t* result, size_t width, size_t 
         thread_data[i].a = a;
         thread_data[i].b = b;
         thread_data[i].c = c;
+
+
+
+
         thread_data[i].gamma = gamma;
 
         // Calculate start and end indices for this thread
