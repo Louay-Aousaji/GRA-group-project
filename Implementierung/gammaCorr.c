@@ -5,8 +5,6 @@
 #include <stdint.h>
 #include <time.h>
 #include <math.h>
-#include <pthread.h>
-
 
 
 
@@ -66,7 +64,12 @@ float approx_exp(float x) {
 }
 
 float float_power(float base, float power) {
-
+    /*
+    if (base <= 0 ) {
+        fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
+        return -1.0f; // Error case
+    }
+    */
 
     float ln_base = approx_ln(base);      // Approximate ln(base)
     float exp_result = approx_exp(power * ln_base); // Approximate e^(p * ln(base))
@@ -79,9 +82,7 @@ void gamma_correct(
     uint8_t* result)
 {
     size_t num_pixels = width * height;
-   //size_t is platform-independent in terms of its use for indexing and representing sizes of objects in memory.
-    //The number of pixels in an image can be large, especially for high-resolution images. For example, an image of size
-    // 8000x8000 pixels has 64 million pixels. As the resolution increases, so does the number of pixels, potentially reaching billions.
+
     for (size_t i = 0; i < num_pixels; ++i) {
         uint8_t r = img[i * 3 + 0];
         uint8_t g = img[i * 3 + 1];
@@ -92,9 +93,9 @@ void gamma_correct(
         // Gammakorrektur mittels Approximation
         float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
 
-           result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected)); // each result is one byte and not 3
-
-
+        result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected)); // each result is one byte and not 3 
+            //printf("Image loaded: %zu x %zu\n", width, height);
+    //printf("Image loaded: %zu x %zu\n gamma");
 
     }
 
@@ -121,6 +122,8 @@ void print_help() {
 
 uint8_t* read_ppm(const char* filename, size_t* width, size_t* height) {
     FILE* file = fopen(filename, "rb");
+        printf("Image loaded: %zu x %zu\n", width, height);
+
     if (!file) {
         fprintf(stderr, "Error: Could not open file %s.\n", filename);
         return NULL;
@@ -138,8 +141,6 @@ uint8_t* read_ppm(const char* filename, size_t* width, size_t* height) {
     int max_val;
     fscanf(file, "%d", &max_val);
     fgetc(file); // Consume newline
-
-    printf("Image loaded: %zu x %zu\n", *width, *height); // Fixed print statement
 
     size_t num_pixels = (*width) * (*height) * 3; // 3 bytes per pixel (RGB)
     uint8_t* img = malloc(num_pixels);
@@ -180,151 +181,39 @@ void init_gamma_lut(float gamma) {
 
         gamma_lut[i] = (uint8_t)(corrected * 255.0f);
 
+        //debugging line remove from output
+        printf("LUT[%d]: normalized = %f, corrected = %f, final = %u\n",
+               i, normalized, corrected, gamma_lut[i]);
     }
 
+   /* for (int i = 0; i < LUT_SIZE; ++i) {
+
+        float normalized = (float)i / 255.0f;  // Normalize to the range [0, 1]
+        float corrected = float_power(normalized, gamma); // Apply the gamma
+        gamma_lut[i] = (uint8_t)(corrected * 255.0f); // Scale back to [0, 255]
+    }*/
 }
 
 
 void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
                        float a, float b, float c, float gamma,
                        uint8_t* result) {
-     size_t num_pixels = width * height;
+    size_t num_pixels = width * height;
 
+    // Apply gamma correction using the precomputed LUT
     for (size_t i = 0; i < num_pixels; ++i) {
         uint8_t r = img[i * 3 + 0];
         uint8_t g = img[i * 3 + 1];
         uint8_t b = img[i * 3 + 2];
 
-        float gray = (a * r + b * g + c * b) / (a + b + c);
 
-        // Use floor behavior for consistency with V0
-        uint8_t corrected = gamma_lut[(int)gray];
+         float gray = (a * r + b * g + c * b) / (a + b + c);
+
+
+        // Use the LUT to apply gamma correction
+
+       uint8_t corrected = gamma_lut[(int)(gray)];
 
         result[i] = corrected;
-    }
-}
-
-
-#define MAX_THREADS 8
-
-// Structure to pass data to each thread
-typedef struct {
-    const uint8_t* img;
-    uint8_t* result;
-    size_t start_index;
-    size_t end_index;
-    size_t width;
-    size_t height;
-    float a, b, c, gamma;
-} thread_data_t;
-
-// Dummy LUT initialization for the gamma correction
-
-
-//Here, a thread starts its work. It receives a "parcel" of instructions and data (arg) that it unwraps into a structure
-// called thread_data_t.
-void* gamma_correct_thread(void* arg) {
-    thread_data_t* data = (thread_data_t*)arg;
-// The thread is given a specific range of pixels to process, starting at start_index and ending just before end_index.
-    // This prevents the threads from stepping on each other’s toes.
-    for (size_t i = data->start_index; i < data->end_index; ++i) {
-        uint8_t r = data->img[i * 3 + 0];//The thread extracts the red (r), green (g), and blue (b)
-                                         // components of the current pixel.
-
-
-        uint8_t g = data->img[i * 3 + 1];
-        uint8_t b = data->img[i * 3 + 2];
-
-        float gray = (data->a * r + data->b * g + data->c * b) / (data->a + data->b + data->c);
-
-        // Use floor behavior for consistency with V0
-        uint8_t corrected = gamma_lut[(int)gray];
-
-        data->result[i ] = corrected;
-        data->result[i ] = corrected;
-        data->result[i ] = corrected;
-    }
-
-    return NULL;
-}
-static int get_optimal_thread_count(size_t num_pixels) {
-    // Get number of available CPU cores
-    long num_cores = sysconf(_SC_NPROCESSORS_ONLN);
-    if (num_cores <= 0) {
-        num_cores = 4; // Fallback if we can't detect
-    }
-
-    // Calculate optimal thread count based on workload and cores
-    int optimal_threads = (int)num_cores;
-
-    // Don't create more threads than pixels
-    if ((size_t)optimal_threads > num_pixels) {
-        optimal_threads = (int)num_pixels;
-    }
-
-    // Cap maximum threads at 32 to prevent overhead
-    if (optimal_threads > 32) {
-        optimal_threads = 32;
-    }
-
-    return optimal_threads;
-}
-
-void gamma_correct_v2(const uint8_t* img, uint8_t* result, size_t width, size_t height,
-                     float a, float b, float c, float gamma, int num_threads) {
-    size_t num_pixels = width * height;
-
-    // If num_threads is 0, calculate optimal thread count
-    if (num_threads <= 0) {
-        num_threads = get_optimal_thread_count(num_pixels);
-    }
-
-    printf("Using %d threads for processing\n", num_threads);
-
-    pthread_t threads[num_threads];
-    thread_data_t thread_data[num_threads];//creates an array to hold the thread identifiers and a corresponding
-                                           // array to store the data each thread needs
-
-    // Calculate pixels per thread
-    size_t pixels_per_thread = num_pixels / num_threads;
-    size_t remaining_pixels = num_pixels % num_threads;
-//The function divides the work evenly among the threads. If there’s an uneven number of pixels,
-    // the last thread gets a few extra
-    // Create and launch threads
-    for (int i = 0; i < num_threads; i++) {
-        thread_data[i].img = img;
-        thread_data[i].result = result;
-        thread_data[i].width = width;
-        thread_data[i].height = height;
-        thread_data[i].a = a;
-        thread_data[i].b = b;
-        thread_data[i].c = c;
-        thread_data[i].gamma = gamma;
-
-        // Calculate start and end indices for this thread
-        thread_data[i].start_index = i * pixels_per_thread;// inclusive
-        thread_data[i].end_index = (i + 1) * pixels_per_thread;// exclusive
-
-        // Add remaining pixels to the last thread
-        if (i == num_threads - 1) {
-            thread_data[i].end_index += remaining_pixels;
-
-        }
-
-       // printf("Thread %d processing pixels %zu to %zu\n",
-              // i, thread_data[i].start_index, thread_data[i].end_index);
-
-        if (pthread_create(&threads[i], NULL, gamma_correct_thread, &thread_data[i]) != 0) {
-            fprintf(stderr, "Failed to create thread %d\n", i);
-            exit(1);
-        }
-    }
-
-    // Wait for all threads to complete
-    for (int i = 0; i < num_threads; i++) {
-        if (pthread_join(threads[i], NULL) != 0) {
-            fprintf(stderr, "Failed to join thread %d\n", i);
-            exit(1);
-        }
     }
 }
