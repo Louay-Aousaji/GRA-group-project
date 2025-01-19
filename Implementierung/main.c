@@ -12,7 +12,6 @@
 
 // V0 is our base implemenation pressty staright forward
 // V1 consists for LUT (look up table )
-//V2 threads
 
 // Function prototypes
 void gamma_correct(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result);
@@ -23,8 +22,6 @@ extern void init_gamma_lut(float gamma);
 extern void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
                                float a, float b, float c, float gamma,
                                uint8_t* result);
-void gamma_correct_v2(const uint8_t* img, uint8_t* result_img, size_t width, size_t height,
-                     float a, float b, float c, float gamma, int num_threads);
 
 double duration (struct timespec start, struct timespec ende) {
     return (ende.tv_sec - start.tv_sec) + (ende.tv_nsec - start.tv_nsec) / 1e9;
@@ -33,7 +30,7 @@ double duration (struct timespec start, struct timespec ende) {
 
 int main(int argc, char* argv[]) {
    int implementation = 0; // -V option, default to V0
-    int benchmark_repeats = 1; // -B option
+    int benchmark_repeats = 0; // -B option
     char* input_file = NULL; // Positional argument
     char* output_file = NULL; // -o option
     float coeffs[3] = {DEFAULT_A, DEFAULT_B, DEFAULT_C}; // --coeffs option
@@ -101,9 +98,26 @@ int main(int argc, char* argv[]) {
     }
 
     // Prepare output image buffer
-    uint8_t* result_img = malloc(width * height ); // RGB data
+    uint8_t* result_img = malloc(width * height); // RGB data
 
 
+    // Apply gamma correction based on selected version
+
+    printf("Applying gamma correction...\n");
+     if (implementation == 0) {
+
+        gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+    } else if (implementation == 1) {
+         init_gamma_lut(gamma);
+        gamma_correct_lut(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
+    } else {
+
+        fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
+        return 1;
+    }
+
+
+/*
 //benchmark
     struct timespec start, ende;
     double total_time = 0.0;
@@ -112,17 +126,11 @@ int main(int argc, char* argv[]) {
         clock_gettime(CLOCK_MONOTONIC, &start);
 
         if (implementation == 0) {
-
             gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
         } else if (implementation == 1) {
             init_gamma_lut(gamma);
             gamma_correct_lut(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
-        } else if (implementation == 2) {
-            // Multithreaded gamma correction implementation
-            init_gamma_lut(gamma); // Reuse the LUT initialization for consistency
-    gamma_correct_v2(img, result_img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, 0);
         } else {
-            // Handle invalid implementation version
             fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
             free(img);
             free(result_img);
@@ -138,9 +146,10 @@ int main(int argc, char* argv[]) {
     if (benchmark_repeats>0){
     printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
     }
+    */
 
     // Write output image
-
+    printf("Calling write_ppm to save the image...\n");
     write_ppm(output_file, result_img, width, height);
 
     // Clean up
@@ -149,8 +158,3 @@ int main(int argc, char* argv[]) {
 
     return 0;
 }
-
-
-
-
-
