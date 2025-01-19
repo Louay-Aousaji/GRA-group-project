@@ -66,10 +66,7 @@ float approx_exp(float x) {
 }
 
 float float_power(float base, float power) {
-    //if (base <= 0 ) {
-       // fprintf(stderr, "Error: Base must be between 0 and 1 (exclusive).\n");
-       // return -1.0f; // Error case
-    //}
+
 
     float ln_base = approx_ln(base);      // Approximate ln(base)
     float exp_result = approx_exp(power * ln_base); // Approximate e^(p * ln(base))
@@ -95,11 +92,9 @@ void gamma_correct(
         // Gammakorrektur mittels Approximation
         float corrected = float_power(gray / 255.0f, gamma) * 255.0f;
 
-        result[i * 3 + 0] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected));
-        result[i * 3 + 1] = result[i * 3 + 0];
-        result[i * 3 + 2] = result[i * 3 + 0]; // each result is one byte and not 3 
-            //printf("Image loaded: %zu x %zu\n", width, height);
-    //printf("Image loaded: %zu x %zu\n gamma");
+           result[i] = (uint8_t)(corrected > 255.0f ? 255.0f : (corrected < 0.0f ? 0.0f : corrected)); // each result is one byte and not 3
+
+
 
     }
 
@@ -166,8 +161,8 @@ void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t he
         return;
     }
 
-    fprintf(file, "P6\n%zu %zu\n255\n", width, height);
-    size_t num_pixels = width * height *3;
+    fprintf(file, "P5\n%zu %zu\n255\n", width, height);
+    size_t num_pixels = width * height;
     fwrite(img, 1, num_pixels, file); // img pointer to the data and 1 is the size (in bytes) of each item to be written.
     fclose(file);
 
@@ -187,12 +182,6 @@ void init_gamma_lut(float gamma) {
 
     }
 
-   /* for (int i = 0; i < LUT_SIZE; ++i) {
-
-        float normalized = (float)i / 255.0f;  // Normalize to the range [0, 1]
-        float corrected = float_power(normalized, gamma); // Apply the gamma
-        gamma_lut[i] = (uint8_t)(corrected * 255.0f); // Scale back to [0, 255]
-    }*/
 }
 
 
@@ -211,9 +200,7 @@ void gamma_correct_lut(const uint8_t* img, size_t width, size_t height,
         // Use floor behavior for consistency with V0
         uint8_t corrected = gamma_lut[(int)gray];
 
-        result[i * 3 + 0] = corrected;
-        result[i * 3 + 1] = corrected;
-        result[i * 3 + 2] = corrected;
+        result[i] = corrected;
     }
 }
 
@@ -253,9 +240,9 @@ void* gamma_correct_thread(void* arg) {
         // Use floor behavior for consistency with V0
         uint8_t corrected = gamma_lut[(int)gray];
 
-        data->result[i * 3 + 0] = corrected;
-        data->result[i * 3 + 1] = corrected;
-        data->result[i * 3 + 2] = corrected;
+        data->result[i ] = corrected;
+        data->result[i ] = corrected;
+        data->result[i ] = corrected;
     }
 
     return NULL;
@@ -324,8 +311,8 @@ void gamma_correct_v2(const uint8_t* img, uint8_t* result, size_t width, size_t 
 
         }
 
-        printf("Thread %d processing pixels %zu to %zu\n",
-               i, thread_data[i].start_index, thread_data[i].end_index);
+       // printf("Thread %d processing pixels %zu to %zu\n",
+              // i, thread_data[i].start_index, thread_data[i].end_index);
 
         if (pthread_create(&threads[i], NULL, gamma_correct_thread, &thread_data[i]) != 0) {
             fprintf(stderr, "Failed to create thread %d\n", i);

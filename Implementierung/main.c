@@ -101,25 +101,9 @@ int main(int argc, char* argv[]) {
     }
 
     // Prepare output image buffer
-    uint8_t* result_img = malloc(width * height * 3); // RGB data
+    uint8_t* result_img = malloc(width * height ); // RGB data
 
-/*
-    // Apply gamma correction based on selected version
 
-    printf("Applying gamma correction...\n");
-     if (implementation == 0) {
-
-        gamma_correct(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
-    } else if (implementation == 1) {
-         init_gamma_lut(gamma);
-        gamma_correct_lut(img, width, height, coeffs[0], coeffs[1], coeffs[2], gamma, result_img);
-    } else {
-
-        fprintf(stderr, "Error: Invalid implementation version. Use --help for usage information.\n");
-        return 1;
-    }
-
-    */
 //benchmark
     struct timespec start, ende;
     double total_time = 0.0;
@@ -156,7 +140,7 @@ int main(int argc, char* argv[]) {
     }
 
     // Write output image
-    printf("Calling write_ppm to save the image...\n");
+
     write_ppm(output_file, result_img, width, height);
 
     // Clean up
