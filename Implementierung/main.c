@@ -33,7 +33,7 @@ double duration (struct timespec start, struct timespec ende) {
 
 int main(int argc, char* argv[]) {
    int implementation = 0; // -V option, default to V0
-    int benchmark_repeats = 0; // -B option
+    int benchmark_repeats = 1; // -B option
     char* input_file = NULL; // Positional argument
     char* output_file = NULL; // -o option
     float coeffs[3] = {DEFAULT_A, DEFAULT_B, DEFAULT_C}; // --coeffs option
@@ -49,6 +49,7 @@ int main(int argc, char* argv[]) {
 
     int opt;
     int option_index = 0;
+    int t =0;
 
     while ((opt = getopt_long(argc, argv, "V:B::o:h", long_options, &option_index)) != -1) {
         switch (opt) {
@@ -56,6 +57,7 @@ int main(int argc, char* argv[]) {
                 implementation = atoi(optarg); // Set the implementation version
                 break;
             case 'B':
+                t = 1;
                 benchmark_repeats = optarg ? atoi(optarg) : 1;
                 break;
             case 'o':
@@ -92,6 +94,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+ if ( benchmark_repeats <= 0) {
+        printf("Error , benchmark repeats cannot be set to 0 or less\n");
+        return EXIT_FAILURE; // Exit the program with an error code
+    }
 
     size_t width, height;
     printf("Reading input file: %s\n", input_file);
@@ -102,8 +108,8 @@ int main(int argc, char* argv[]) {
 
     // Prepare output image buffer
     uint8_t* result_img = malloc(width * height ); // RGB data
-
-
+   
+   
     // Benchmarking logic: Only if benchmark_repeats > 0
     if (benchmark_repeats > 0) {
         struct timespec start, ende;
@@ -134,8 +140,12 @@ int main(int argc, char* argv[]) {
         }
 
         double avg_time = total_time / benchmark_repeats;
-        printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
+        if(t==1){
+         printf("Average execution time over %d run(s): %.6f seconds\n", benchmark_repeats, avg_time);
+        }
+        
     }
+
 
     // Write output image
     write_ppm(output_file, result_img, width, height);
