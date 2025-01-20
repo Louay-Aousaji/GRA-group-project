@@ -33,7 +33,7 @@ double duration (struct timespec start, struct timespec ende) {
 
 int main(int argc, char* argv[]) {
    int implementation = 0; // -V option, default to V0
-    int benchmark_repeats = 0; // -B option
+    int benchmark_repeats = 1; // -B option
     char* input_file = NULL; // Positional argument
     char* output_file = NULL; // -o option
     float coeffs[3] = {DEFAULT_A, DEFAULT_B, DEFAULT_C}; // --coeffs option
