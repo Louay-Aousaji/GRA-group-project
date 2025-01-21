@@ -12,7 +12,7 @@
 void compare_outputs(const uint8_t* output1, const uint8_t* output2, size_t size) {
     size_t diff_count = 0;  // Track the number of pixels with a significant difference
 
-    for (size_t i = 0; i < size; ++i) {
+    for (size_t i = 0; i < size; ++i)  {
         int diff = abs(output1[i] - output2[i]);
         if (diff >= 2) {
             diff_count++;

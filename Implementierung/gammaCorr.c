@@ -351,7 +351,8 @@ void gamma_correct_V2(const uint8_t* img, size_t width, size_t height,
     for (int i = 0; i < num_threads; i++) {
         if (pthread_join(threads[i], NULL) != 0) {
             fprintf(stderr, "Failed to join thread %d\n", i);
-            exit(1);
+            exit(1)
+            ;
         }
     }
 }

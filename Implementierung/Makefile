@@ -1,4 +1,4 @@
-CC = gcc
+CC =  gcc
 CFLAGS = -O3 -std=gnu11 -g -msse4.1 -pthread -Wall -Wextra -pedantic
 LDFLAGS = -lrt -lm
 

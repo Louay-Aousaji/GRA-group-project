@@ -2,7 +2,7 @@
 #ifndef GAMMACORR_H
 #define GAMMACORR_H
 
-#include <stdint.h>
+#include  <stdint.h>
 
 #include <stddef.h>
 

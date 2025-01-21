@@ -27,8 +27,8 @@ void gamma_correct_V2(const uint8_t* img, size_t width, size_t height,
                      float a, float b, float c, float gamma, uint8_t* result_img);
 
 double duration (struct timespec start, struct timespec ende) {
-    return (ende.tv_sec - start.tv_sec) + (ende.tv_nsec - start.tv_nsec) / 1e9;
-}
+    return (ende.tv_sec - start.tv_sec) + (ende.tv_nsec - start.tv_nsec) / 1e9;}
+
 
 
 int main(int argc, char* argv[]) {
