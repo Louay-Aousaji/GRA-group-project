@@ -100,7 +100,7 @@ int main(int argc, char* argv[]) {
     }
 
     size_t width, height;
-    printf("Reading input file: %s\n", input_file);
+
     uint8_t* img = read_ppm(input_file, &width, &height);
     if (!img) {
         return 1;

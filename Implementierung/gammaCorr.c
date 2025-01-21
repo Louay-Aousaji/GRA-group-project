@@ -14,7 +14,7 @@
 
 
 //./gammaCorr -o ~/Desktop/mandrill_gray.ppm ~/Desktop/mandrill.ppm --gamma 2.2 --coeffs 0.299,0.587,0.114
-//./run -V1 --gamma 2.2 --coeffs 0.299,0.587,0.114 ~/Desktop/mandrill.ppm -o ~/Desktop/mandrill_gray.ppm
+//./main -V1 --gamma 2.2 --coeffs 0.299,0.587,0.114 ~/Desktop/mandrill.ppm -o ~/Desktop/mandrill_gray.ppm
 
 
 
