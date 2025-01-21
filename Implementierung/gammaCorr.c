@@ -7,6 +7,7 @@
 #include <math.h>
 #include <pthread.h>
 #include <unistd.h>
+#include <ctype.h>
 
 
 
@@ -139,38 +140,115 @@ void print_help() {
 }
 
 uint8_t* read_ppm(const char* filename, size_t* width, size_t* height) {
+
     FILE* file = fopen(filename, "rb");
     if (!file) {
         fprintf(stderr, "Error: Could not open file %s.\n", filename);
         return NULL;
     }
 
+    // Read magic number
     char format[3];
-    fscanf(file, "%2s", format);
+    if (fscanf(file, "%2s", format) != 1) {
+        fprintf(stderr, "Error: Could not read format.\n");
+        fclose(file);
+        return NULL;
+    }
+
     if (strcmp(format, "P6") != 0) {
         fprintf(stderr, "Error: Unsupported file format (only P6 is supported).\n");
         fclose(file);
         return NULL;
     }
 
-    fscanf(file, "%zu %zu", width, height);
-    int max_val;
-    fscanf(file, "%d", &max_val);
-    fgetc(file); // Consume newline
+    // Skip comments and whitespace before dimensions
+    int c;
+    while ((c = fgetc(file)) != EOF) {
+        if (c == '#') {
+            while ((c = fgetc(file)) != EOF && c != '\n');
+        } else if (!isspace(c)) {
+            ungetc(c, file);
+            break;
+        }
+    }
 
-    printf("Image loaded: %zu x %zu\n", *width, *height); // Fixed print statement
-
-    size_t num_pixels = (*width) * (*height) * 3; // 3 bytes per pixel (RGB)
-    uint8_t* img = malloc(num_pixels);
-    if (!img) {
-        fprintf(stderr, "Error: Memory allocation failed.\n");
+    // Read dimensions
+    if (fscanf(file, "%zu %zu", width, height) != 2) {
+        fprintf(stderr, "Error: Could not read dimensions.\n");
         fclose(file);
         return NULL;
     }
 
-    fread(img, 1, num_pixels, file);
-    fclose(file);
+    // Skip comments and whitespace before max value
+    while ((c = fgetc(file)) != EOF) {
+        if (c == '#') {
+            while ((c = fgetc(file)) != EOF && c != '\n');
+        } else if (!isspace(c)) {
+            ungetc(c, file);
+            break;
+        }
+    }
 
+    // Read max value
+    int max_val;
+    if (fscanf(file, "%d", &max_val) != 1 || max_val != 255) {
+        fprintf(stderr, "Error: Invalid max value (must be 255).\n");
+        fclose(file);
+        return NULL;
+    }
+
+    // Skip single whitespace character after max value
+    c = fgetc(file);
+    if (c == EOF || !isspace(c)) {
+        fprintf(stderr, "Error: Expected whitespace after max value.\n");
+        fclose(file);
+        return NULL;
+    }
+
+    // Calculate size of first image
+    size_t num_pixels = (*width) * (*height) * 3;
+    uint8_t* img = malloc(num_pixels);
+    if (!img) {
+        fprintf(stderr, "Error: Memory allocation failed for %zu bytes.\n", num_pixels);
+        fclose(file);
+        return NULL;
+    }
+
+    // Read exactly one image worth of data
+    size_t bytes_read = 0;
+    size_t chunk_size = 8192; // Read in 8KB chunks
+
+    while (bytes_read < num_pixels) {
+        size_t to_read = num_pixels - bytes_read;
+        if (to_read > chunk_size) {
+            to_read = chunk_size;
+        }
+
+        size_t result = fread(img + bytes_read, 1, to_read, file);
+        if (result == 0) {
+            if (feof(file)) {
+                fprintf(stderr, "Error: Unexpected end of file after reading %zu bytes.\n", bytes_read);
+            } else {
+                fprintf(stderr, "Error: Failed to read file after %zu bytes.\n", bytes_read);
+            }
+            free(img);
+            fclose(file);
+            return NULL;
+        }
+        bytes_read += result;
+    }
+
+    // Check if we have read exactly one image worth of pixels
+    if (bytes_read != num_pixels) {
+        fprintf(stderr, "Error: Could not read complete first image (%zu bytes read, expected %zu).\n",
+                bytes_read, num_pixels);
+        free(img);
+        fclose(file);
+        return NULL;
+    }
+
+    printf("First image loaded: %zu x %zu (%zu bytes)\n", *width, *height, bytes_read);
+    fclose(file);
     return img;
 }
 void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height) {
