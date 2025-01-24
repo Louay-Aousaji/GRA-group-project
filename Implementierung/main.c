@@ -18,7 +18,7 @@
 void gamma_correct(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result);
 void print_help();
 uint8_t* read_ppm(const char* filename, size_t* width, size_t* height);
-void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height);
+void write_pgm(const char* filename, const uint8_t* img, size_t width, size_t height);
 extern void init_gamma_lut(float gamma);
 extern void gamma_correct_V1(const uint8_t* img, size_t width, size_t height,
                                float a, float b, float c, float gamma,
@@ -148,7 +148,7 @@ int main(int argc, char* argv[]) {
 
 
     // Write output image
-    write_ppm(output_file, result_img, width, height);
+    write_pgm(output_file, result_img, width, height);
 
     // Clean up
     free(img);
