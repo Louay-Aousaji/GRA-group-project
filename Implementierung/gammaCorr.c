@@ -251,7 +251,7 @@ uint8_t* read_ppm(const char* filename, size_t* width, size_t* height) {
     fclose(file);
     return img;
 }
-void write_pgm(const char* filename, const uint8_t* img, size_t width, size_t height) {
+void write_ppm(const char* filename, const uint8_t* img, size_t width, size_t height) {
    FILE* file = fopen(filename, "wb");
     if (!file) {
         fprintf(stderr, "Error: Could not open file %s for writing.\n", filename);
@@ -423,6 +423,7 @@ void gamma_correct_V2(const uint8_t* img, size_t width, size_t height,
             fprintf(stderr, "Failed to create thread %d\n", i);
             exit(1);
         }
+
     }
 
     // Wait for all threads to complete
