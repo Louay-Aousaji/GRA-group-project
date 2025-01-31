@@ -111,20 +111,3 @@ Wir analysieren die Genauigkeit der Implementierungen durch Vergleich von Gammak
 # Zusammenfassung
 Nach die Tests ist es deutlich, dass V1 bei kleineren Bildgrößen effizient bleibt, während V2 bei großen Bildern durch parallele Verarbeitung signifikant schneller ist. Diese Ergebnisse verdeutlichen die Vorteile von Optimierungen wie Lookup-Tabellen und Multithreading in der Bildverarbeitung.
 
-## Arbeit der Teilnehmenden
-
-**Louay Aousaji**
-- Implementierung der Version V0
-- Performanzanalyse: Testbilder generiert und Performanzkurven mit Python erstellt.
-- Mathematische Berechnung von Potenzen
-- Benchmarking
-- Berichtserstellung
-
-  
-
-**Mohamed Guitouni**
-
-  
-  
-
-**Karim Chaaban**
