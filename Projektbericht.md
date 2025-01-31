@@ -139,7 +139,8 @@ Nach die Tests ist es deutlich, dass V1 bei kleineren Bildgrößen effizient ble
   
   
 
-**Karim Chaaban**
-
-
-
+**Karim Shaaban**
+- Theoretischer Teil
+- Korrektes Bildausgabeformat
+- Debugging und Optimierungen
+- Vortragsfolien
